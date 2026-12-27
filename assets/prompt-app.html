@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>提示詞便條本｜把想法變成 AI 聽得懂的話</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F2F7; --surface:#FFFFFF; --ink:#1F2340; --muted:#5E6485;
+  --line:#D6D9E6; --accent:#3D4DB7; --accent-ink:#FFFFFF;
+  --marker:#FFE36E; --paper:#FFFEF8; --rule:#E4E7F2; --margin:#F2A7A7;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15172A; --surface:#1E2139; --ink:#E8E9F3; --muted:#A3A7C4;
+    --line:#343859; --accent:#9AA6FF; --accent-ink:#15172A;
+    --marker:#8C7A2B; --paper:#23264A; --rule:#2F335A; --margin:#7A4450;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15172A; --surface:#1E2139; --ink:#E8E9F3; --muted:#A3A7C4;
+  --line:#343859; --accent:#9AA6FF; --accent-ink:#15172A;
+  --marker:#8C7A2B; --paper:#23264A; --rule:#2F335A; --margin:#7A4450;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:16px}
+.wrap{width:min(1180px,94%);margin:0 auto;padding:36px 0 110px}
+
+header.top{margin-bottom:28px;max-width:680px}
+header.top h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.2;margin:0 0 10px;letter-spacing:.02em}
+header.top p{margin:0;color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+
+/* ---------- form side ---------- */
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 22px 8px;margin-bottom:18px}
+.step h2{font-size:1.05rem;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.step h2 .n{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:1.2rem}
+.step .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.scene{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 4px;font:inherit;font-size:.92rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.scene .ic{font-size:1.35rem;line-height:1.2}
+.scene[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:.93rem;margin-bottom:6px}
+.field small{font-weight:400;color:var(--muted);margin-left:6px}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:.97rem}
+textarea{min-height:78px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.trick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.trick:last-child{border-bottom:0}
+.trick input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px;flex:none}
+.trick b{font-weight:700;display:block;font-size:.94rem}
+.trick span{color:var(--muted);font-size:.85rem}
+details{margin-bottom:14px}
+details summary{cursor:pointer;font-weight:700;font-size:.93rem;color:var(--accent)}
+details[open] summary{margin-bottom:10px}
+
+/* ---------- notebook preview ---------- */
+.preview{position:sticky;top:calc(env(safe-area-inset-top,0px) + 18px)}
+.meter{margin-bottom:12px}
+.meter-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.92rem}
+.meter-row strong{font-family:var(--serif);font-size:1.5rem}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--marker);transition:width .35s ease}
+.meter p{margin:0;font-size:.88rem;color:var(--muted);min-height:1.5em}
+
+.note{background:var(--paper);border-radius:4px 14px 14px 4px;border:1px solid var(--line);
+  background-image:linear-gradient(to right,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),
+  repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px);
+  padding:16px 20px 20px 62px;min-height:420px;max-height:62vh;overflow:auto;position:relative}
+.note pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--sans);font-size:.96rem;line-height:32px}
+.note .h{font-family:var(--serif);font-weight:900;background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 2px}
+.note .empty{color:var(--muted)}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.status{font-size:.9rem;color:var(--muted)}
+.openers{margin-top:10px;font-size:.88rem;color:var(--muted)}
+.openers a{color:var(--accent);font-weight:700;margin-left:8px}
+
+footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+
+.mobilebar{display:none}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .preview{position:static}
+  .note{max-height:none}
+  .scenes{grid-template-columns:repeat(3,1fr)}
+  .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;align-items:center;
+    padding:10px 4% calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:5}
+  .mobilebar .btn{flex:1}
+  .mobilebar span{font-size:.85rem;color:var(--muted);white-space:nowrap}
+}
+@media (max-width:480px){
+  .two{grid-template-columns:1fr}
+  .scene{font-size:.8rem}
+  .note{padding-left:54px;background-image:linear-gradient(to right,transparent 38px,var(--margin) 38px,var(--margin) 40px,transparent 40px),
+  repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px)}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>提示詞便條本</h1>
+    <p>買東西、排旅行、寫信、讀書、做決定都能用。回答幾個問題，右邊就會長出一段 AI 看得懂、答得準的提示詞。</p>
+  </header>
+
+  <div class="layout">
+    <!-- ================= 左：填寫 ================= -->
+    <main>
+      <section class="step" aria-labelledby="s1">
+        <h2 id="s1"><span class="n">1</span>今天想請 AI 幫什麼忙？</h2>
+        <p class="hint">選一個最接近的情境，下面的問題會跟著換。</p>
+        <div class="scenes" id="scenes" role="group" aria-label="情境"></div>
+
+        <div class="field">
+          <label for="goal">我想完成的事 <small>越具體越好</small></label>
+          <textarea id="goal" rows="2"></textarea>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="s2">
+        <h2 id="s2"><span class="n">2</span>把 AI 需要知道的告訴它</h2>
+        <p class="hint">AI 不認識你，你沒說的它只能用猜的。能填的就填，空著也沒關係。</p>
+        <div id="sceneFields" class="two"></div>
+        <div class="field">
+          <label for="background">還有什麼想補充的 <small>選填</small></label>
+          <textarea id="background" placeholder="例如：上次買的耳機戴一小時耳朵就痛，這次很在意舒適度。"></textarea>
+        </div>
+        <div class="field">
+          <label for="avoid">不想要的內容 <small>選填</small></label>
+          <input type="text" id="avoid" placeholder="例如：不要推薦需要訂閱的產品、不要超過一頁">
+        </div>
+        <details>
+          <summary>給 AI 一個範例（進階）</summary>
+          <div class="field">
+            <label for="example">你喜歡的回答樣子，或一段參考文字</label>
+            <textarea id="example" placeholder="貼一段你覺得寫得很好的文字，AI 會模仿它的語氣和結構。"></textarea>
+          </div>
+        </details>
+      </section>
+
+      <section class="step" aria-labelledby="s3">
+        <h2 id="s3"><span class="n">3</span>希望它怎麼回答</h2>
+        <p class="hint">角色已依情境帶入，可以自己改。</p>
+        <div class="field">
+          <label for="role">請 AI 扮演</label>
+          <input type="text" id="role">
+        </div>
+        <div class="field">
+          <label>語氣</label>
+          <div class="chips" id="tones" role="group" aria-label="語氣"></div>
+        </div>
+        <div class="field">
+          <label>呈現方式 <small>可複選</small></label>
+          <div class="chips" id="formats" role="group" aria-label="呈現方式"></div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label>長度</label>
+            <div class="chips" id="lengths" role="group" aria-label="長度"></div>
+          </div>
+          <div class="field">
+            <label for="lang">語言</label>
+            <select id="lang">
+              <option>繁體中文（台灣用語）</option>
+              <option>繁體中文，專有名詞附英文</option>
+              <option>English</option>
+              <option>日本語</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="s4">
+        <h2 id="s4"><span class="n">4</span>讓回答更可靠的小技巧</h2>
+        <p class="hint">這些是提示詞工程常用的做法，勾選就會自動寫進去。</p>
+        <div id="tricks"></div>
+      </section>
+    </main>
+
+    <!-- ================= 右：便條預覽 ================= -->
+    <aside class="preview" aria-label="提示詞預覽">
+      <div class="meter" aria-live="polite">
+        <div class="meter-row"><span>提示詞完整度</span><strong id="score">0%</strong></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <p id="nextHint"></p>
+      </div>
+      <div class="note"><pre id="out"></pre></div>
+      <div class="actions">
+        <button class="btn main" id="copyBtn">複製提示詞</button>
+        <button class="btn" id="exampleBtn">帶入範例看看</button>
+        <button class="btn" id="clearBtn">清空重寫</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+      <div class="openers">複製後直接貼到：
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+      </div>
+    </aside>
+  </div>
+
+  <footer>提示詞便條本　蔡佳彤</footer>
+</div>
+
+<div class="mobilebar">
+  <span id="mScore">完整度 0%</span>
+  <button class="btn main" id="mCopy">複製提示詞</button>
+</div>
+
+<script>
+/* ---------- 情境資料 ---------- */
+const SCENES = [
+  { id:"shop", icon:"🛒", name:"購物比價", role:"精打細算、又懂產品規格的購物顧問",
+    goal:"幫我挑一副適合通勤用、有降噪功能的藍牙耳機",
+    fields:[
+      ["item","想買的東西","藍牙耳機"],
+      ["budget","預算","3000 元以內"],
+      ["usage","誰用、用在哪裡","我自己，每天搭捷運通勤 1 小時"],
+      ["priority","最在意的條件","降噪、續航、戴久耳朵不痛"],
+      ["already","已經在考慮的選項","朋友推薦的某兩款，還沒決定"],
+      ["where","打算在哪買","網購或實體店都可以"]
+    ]},
+  { id:"trip", icon:"🧳", name:"旅行規劃", role:"熟悉在地交通與行程節奏的旅遊規劃師",
+    goal:"規劃台南兩天一夜、不開車的小吃散步行程",
+    fields:[
+      ["place","目的地","台南市區"],
+      ["days","日期與天數","10 月週末，兩天一夜"],
+      ["who","同行的人","和媽媽兩個人，媽媽膝蓋不好"],
+      ["budget","預算","兩人住宿加餐費 6000 元左右"],
+      ["transport","交通方式","高鐵來回，市區搭公車或計程車"],
+      ["like","喜歡／不喜歡","喜歡老街小吃，不想一直趕路"]
+    ]},
+  { id:"work", icon:"💼", name:"工作文書", role:"資深、用字精準的行政與文書專業人員",
+    goal:"寫一封 Email，請合作廠商在週五前補齊缺少的文件",
+    fields:[
+      ["doctype","文件類型","Email"],
+      ["reader","給誰看","合作廠商的業務窗口"],
+      ["purpose","希望對方做什麼","週五下班前補交兩份證明文件"],
+      ["facts","不能寫錯的事實","契約編號、缺件名稱、截止日期"],
+      ["relation","雙方關係與分寸","合作多年，但這次已經延誤兩次"],
+      ["tone2","要注意的地方","要有禮貌，但要讓對方感受到急迫"]
+    ]},
+  { id:"review", icon:"🔍", name:"專業把關", role:"具實務經驗的土木技師，同時熟悉公部門審查者的觀點",
+    goal:"用審查者的眼光，幫我檢查這份文件送出去會被挑出哪些問題",
+    fields:[
+      ["doc","要檢查的東西","施工計畫書的品質管理章節"],
+      ["viewer","用誰的眼光看","機關主管、監造單位、簽證技師"],
+      ["basis","依據的規範或標準","契約條款、施工綱要規範"],
+      ["versions","有幾個版本或幾份文件","A、B、C 三版，彼此要一致"],
+      ["worry","我最擔心的地方","數量前後對不起來、用詞不統一"],
+      ["draft","文件內容","（把要檢查的內容貼在這裡）"]
+    ]},
+  { id:"study", icon:"📚", name:"學習理解", role:"有耐心、擅長用生活例子解釋的老師",
+    goal:"讓我真正搞懂「彎矩」是什麼，而不是只會背公式",
+    fields:[
+      ["topic","想學的主題","材料力學的彎矩"],
+      ["level","我目前的程度","學過一次但沒有真的懂"],
+      ["use","學來做什麼","準備期中考，也想用在工作上看圖"],
+      ["time","可以花的時間","每天晚上 30 分鐘"],
+      ["stuck","卡住的地方","不懂正負號怎麼判斷"],
+      ["style","我喜歡的學法","先給直覺，再給例題練習"]
+    ]},
+  { id:"write", icon:"✍️", name:"寫作潤稿", role:"文字精準、懂讀者心理的編輯",
+    goal:"把我的自我介紹改得更自然、更有記憶點",
+    fields:[
+      ["type","文章類型","面試用的自我介紹"],
+      ["reader","讀者是誰","工程顧問公司的主管"],
+      ["length","字數或長度","口說 1 分鐘，約 250 字"],
+      ["keep","一定要保留的內容","三年內業經驗、正在進修"],
+      ["draft","原稿","（把你寫好的草稿貼在這裡）"],
+      ["feel","想給人的感覺","穩重、可靠、願意學"]
+    ]},
+  { id:"decide", icon:"🤔", name:"做決定", role:"理性、但也能理解情緒的決策顧問",
+    goal:"幫我想清楚要不要現在換工作",
+    fields:[
+      ["options","有哪些選項","留在現職／換到顧問公司"],
+      ["factors","我在意的因素","薪水、學習機會、通勤時間"],
+      ["fear","最擔心的事","換了之後發現更不適合"],
+      ["deadline","什麼時候要決定","這個月底前"],
+      ["leaning","我目前的傾向","有點想換，但很猶豫"],
+      ["limit","不能改變的條件","要能兼顧週末上課"]
+    ]},
+  { id:"food", icon:"🍳", name:"飲食料理", role:"懂營養、也懂忙碌生活的料理顧問",
+    goal:"用電鍋準備一週的午餐便當",
+    fields:[
+      ["ingredients","手邊食材或想吃的","豆腐、蛋、青菜、地瓜"],
+      ["people","份量","一個人，五天午餐"],
+      ["tools","設備與時間","只有電鍋，每次準備 20 分鐘內"],
+      ["diet","飲食習慣或限制","蛋奶素、少油"],
+      ["budget","預算","一週 500 元"],
+      ["taste","口味偏好","清淡但不要太單調"]
+    ]},
+  { id:"free", icon:"✨", name:"自由發揮", role:"",
+    goal:"幫我想三個週末可以做的便宜又放鬆的活動",
+    fields:[
+      ["context","相關背景","住在高雄，週末通常只有一天空"],
+      ["who","這是給誰用的","我自己"],
+      ["budget","限制條件","500 元以內，不想開車"],
+      ["success","怎樣才算成功","做完會覺得有充到電"]
+    ]}
+];
+
+const TONES = ["親切口語","專業正式","簡潔直接","溫暖鼓勵"];
+const FORMATS = ["條列重點","表格比較","步驟清單","段落說明","勾選清單"];
+const LENGTHS = { "精簡":"精簡，重點優先，約 300 字內", "適中":"適中，重點清楚、必要處說明理由", "詳盡":"詳盡，完整說明細節與理由" };
+
+const TRICKS = [
+  ["bottom","先講結論","長篇大論看不懂最浪費時間",
+   "請先用 1–3 句話講結論，再展開說明；避免不必要的術語堆疊。"],
+  ["honest","不確定就說不知道","不要為了回答完整而自己編內容",
+   "不確定或沒有依據的內容，請直接說不確定，不要為了讓回答看起來完整而自行編造條文、數據、來源或細節。"],
+  ["expert","用更高的專業標準審視","例如資深技師、主管機關長官的眼光",
+   "除了回答我的問題，也請主動用該領域資深專業人員或審查者的標準，指出可能被挑出的問題，即使我沒有特別問到。"],
+  ["consist","多份內容前後一致","術語、數字、格式要對得起來",
+   "如果內容有多個版本、章節或文件，請確保用詞、數字與格式前後一致，並列出你發現的不一致之處。"],
+  ["ask","先問我問題再回答","資訊不夠時，讓 AI 先問，不要亂猜",
+   "開始回答前，先問我最多 3 個你最需要知道的問題，等我回覆後再給完整答案。"],
+  ["options","給我 2–3 個方案比較","避免只有一個答案，看得到取捨",
+   "請提供 2–3 個不同方案，說明各自的優缺點與適合的情況，最後告訴我你推薦哪一個、為什麼。"],
+  ["facts","分清楚事實和推測","價格、營業時間、規定常會變動",
+   "請區分「確定的事實」與「你的推測」；價格、營業時間、法規等可能變動的資訊，請標註需要我自行查證，不要捏造。"],
+  ["steps","說明思考過程","知道結論怎麼來，才判斷得了對錯",
+   "請一步一步說明你的推理，讓我知道結論是怎麼來的。"],
+  ["blind","直接點出我的盲點","不要只順著我說",
+   "如果我的想法有漏洞、或有我沒考慮到的地方，請直接指出，不需要迎合我。"],
+  ["plain","用生活化的話解釋","專有名詞配上比喻",
+   "遇到專業用語時，請用生活化的比喻解釋，讓沒有背景的人也看得懂。"],
+  ["check","最後自我檢查一次","確認沒漏掉我給的條件",
+   "回答結束前，請檢查是否符合我列出的每一項條件，並用一句話總結重點。"]
+];
+
+/* ---------- 狀態 ---------- */
+const state = {
+  scene:"shop",
+  values:{},            // values[sceneId][fieldKey]
+  roles:{},             // 使用者改過的角色
+  tone:"親切口語",
+  formats:new Set(["條列重點"]),
+  length:"適中",
+  tricks:new Set(["facts","honest"])
+};
+const $ = id => document.getElementById(id);
+const sceneOf = id => SCENES.find(s => s.id === id);
+
+/* ---------- 建立介面 ---------- */
+function buildScenes(){
+  $("scenes").innerHTML = SCENES.map(s =>
+    `<button type="button" class="scene" data-id="${s.id}" aria-pressed="${s.id===state.scene}"><span class="ic" aria-hidden="true">${s.icon}</span>${s.name}</button>`
+  ).join("");
+  $("scenes").querySelectorAll(".scene").forEach(b => b.addEventListener("click", () => {
+    saveSceneFields();
+    state.scene = b.dataset.id;
+    buildScenes(); buildSceneFields(); render();
+  }));
+}
+
+function buildSceneFields(){
+  const s = sceneOf(state.scene);
+  const vals = state.values[s.id] || {};
+  $("sceneFields").innerHTML = s.fields.map(([k,label,ph]) => {
+    const big = (k === "draft");
+    const v = esc(vals[k] || "");
+    return `<div class="field" ${big ? 'style="grid-column:1/-1"' : ""}>
+      <label for="f_${k}">${label}</label>
+      ${big ? `<textarea id="f_${k}" data-k="${k}" placeholder="${esc(ph)}">${v}</textarea>`
+            : `<input type="text" id="f_${k}" data-k="${k}" placeholder="例如：${esc(ph)}" value="${v}">`}
+    </div>`;
+  }).join("");
+  $("sceneFields").querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => { saveSceneFields(); render(); }));
+  $("goal").placeholder = "例如：" + s.goal;
+  $("role").value = state.roles[s.id] ?? s.role;
+  $("role").placeholder = "例如：經驗豐富的生活顧問";
+}
+
+function saveSceneFields(){
+  const id = state.scene;
+  state.values[id] = state.values[id] || {};
+  $("sceneFields").querySelectorAll("[data-k]").forEach(el => state.values[id][el.dataset.k] = el.value);
+}
+
+function buildChips(boxId, list, isActive, onToggle){
+  const box = $(boxId);
+  box.innerHTML = list.map(t => `<button type="button" class="chip" aria-pressed="${isActive(t)}">${t}</button>`).join("");
+  box.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    onToggle(b.textContent);
+    buildChips(boxId, list, isActive, onToggle); render();
+  }));
+}
+
+function buildTricks(){
+  $("tricks").innerHTML = TRICKS.map(([k,title,desc]) =>
+    `<label class="trick"><input type="checkbox" data-t="${k}" ${state.tricks.has(k)?"checked":""}><div><b>${title}</b><span>${desc}</span></div></label>`
+  ).join("");
+  $("tricks").querySelectorAll("input").forEach(c => c.addEventListener("change", () => {
+    c.checked ? state.tricks.add(c.dataset.t) : state.tricks.delete(c.dataset.t); render();
+  }));
+}
+
+/* ---------- 產生提示詞 ---------- */
+function buildPrompt(){
+  const s = sceneOf(state.scene);
+  const vals = state.values[s.id] || {};
+  const goal = $("goal").value.trim();
+  const role = $("role").value.trim();
+  const bg = $("background").value.trim();
+  const avoid = $("avoid").value.trim();
+  const ex = $("example").value.trim();
+  const out = [];
+
+  if (role) out.push(`你是一位${role}。`);
+
+  out.push(`【我想完成的事】\n${goal || "（還沒填寫：請在左邊第 1 步寫下你想完成的事）"}`);
+
+  const details = s.fields.filter(([k]) => (vals[k]||"").trim()).map(([k,label]) => `- ${label}：${vals[k].trim()}`);
+  if (details.length) out.push(`【背景與條件】\n${details.join("\n")}`);
+  if (bg) out.push(`【補充說明】\n${bg}`);
+  if (avoid) out.push(`【請避免】\n${avoid}`);
+  if (ex) out.push(`【參考範例】\n請參考以下內容的語氣與結構（不用照抄內容）：\n${ex}`);
+
+  const fm = [...state.formats];
+  out.push(`【回答方式】\n- 語氣：${state.tone}\n- 呈現：${fm.length ? fm.join("、") : "由你判斷最清楚的方式"}\n- 長度：${LENGTHS[state.length]}\n- 語言：${$("lang").value}`);
+
+  const tk = TRICKS.filter(([k]) => state.tricks.has(k)).map(t => `- ${t[3]}`);
+  if (tk.length) out.push(`【請這樣思考】\n${tk.join("\n")}`);
+
+  if (!state.tricks.has("ask")) out.push(`如果缺少關鍵資訊，請先用合理假設回答，並清楚寫出你做了哪些假設。`);
+  return out.join("\n\n");
+}
+
+/* ---------- 完整度 ---------- */
+function evaluate(){
+  const s = sceneOf(state.scene);
+  const vals = state.values[s.id] || {};
+  const filled = s.fields.filter(([k]) => (vals[k]||"").trim());
+  let score = 0, hint = "";
+  const goal = $("goal").value.trim();
+  if (goal) score += goal.length >= 12 ? 30 : 18;
+  score += Math.min(filled.length, 4) / 4 * 30;
+  if ($("role").value.trim()) score += 8;
+  if (state.formats.size) score += 8;
+  if (state.tricks.size) score += 8;
+  if ($("background").value.trim() || $("example").value.trim()) score += 8;
+  if ($("avoid").value.trim()) score += 8;
+  score = Math.round(Math.min(score,100));
+
+  const missing = s.fields.find(([k]) => !(vals[k]||"").trim());
+  if (!goal) hint = "先寫下「我想完成的事」，這是整段提示詞的核心。";
+  else if (goal.length < 12) hint = "目標再具體一點：誰用、用在哪、想要什麼結果？";
+  else if (filled.length < 3 && missing) hint = `補上「${missing[1]}」，AI 就不用自己猜。`;
+  else if (!$("avoid").value.trim()) hint = "寫一句「不想要的內容」，能擋掉很多沒用的回答。";
+  else if (!state.tricks.size) hint = "勾一個第 4 步的小技巧，回答會更可靠。";
+  else if (score >= 90) hint = "很完整了，複製去用吧！";
+  else hint = missing ? `還可以補上「${missing[1]}」。` : "可以附一段範例，讓語氣更貼近你想要的。";
+  return {score, hint};
+}
+
+/* ---------- 畫面更新 ---------- */
+function render(){
+  const text = buildPrompt();
+  $("out").innerHTML = esc(text).split("\n").map(line =>
+    /^【.+】$/.test(line) ? `<span class="h">${line}</span>` :
+    line.includes("（還沒填寫") ? `<span class="empty">${line}</span>` : line
+  ).join("\n");
+  const {score, hint} = evaluate();
+  $("score").textContent = score + "%";
+  $("mScore").textContent = "完整度 " + score + "%";
+  $("barFill").style.width = score + "%";
+  $("nextHint").textContent = hint;
+  $("status").textContent = "";
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- 按鈕 ---------- */
+async function copyPrompt(){
+  if (!$("goal").value.trim()){
+    $("status").textContent = "先寫下第 1 步「我想完成的事」再複製。";
+    $("goal").focus(); return;
+  }
+  const text = buildPrompt();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch(_){}
+    t.remove();
+  }
+  $("status").textContent = ok ? "已複製，可以貼到 AI 了 ✓" : "複製失敗，請直接選取右邊文字複製。";
+}
+
+function fillExample(){
+  const s = sceneOf(state.scene);
+  $("goal").value = s.goal;
+  state.values[s.id] = Object.fromEntries(s.fields.map(([k,,ph]) => [k, k==="draft" ? "" : ph]));
+  buildSceneFields(); render();
+}
+
+function clearAll(){
+  if (!confirm("確定要清空所有填寫的內容嗎？")) return;
+  state.values = {}; state.roles = {};
+  ["goal","background","avoid","example"].forEach(id => $(id).value = "");
+  buildSceneFields(); render();
+}
+
+/* ---------- 啟動 ---------- */
+buildScenes();
+buildSceneFields();
+buildChips("tones", TONES, t => state.tone === t, t => state.tone = t);
+buildChips("formats", FORMATS, t => state.formats.has(t), t => state.formats.has(t) ? state.formats.delete(t) : state.formats.add(t));
+buildChips("lengths", Object.keys(LENGTHS), t => state.length === t, t => state.length = t);
+buildTricks();
+
+["goal","background","avoid","example"].forEach(id => $(id).addEventListener("input", render));
+$("role").addEventListener("input", () => { state.roles[state.scene] = $("role").value; render(); });
+$("lang").addEventListener("change", render);
+$("copyBtn").addEventListener("click", copyPrompt);
+$("mCopy").addEventListener("click", copyPrompt);
+$("exampleBtn").addEventListener("click", fillExample);
+$("clearBtn").addEventListener("click", clearAll);
+render();
+</script>
+</body>
+</html>
