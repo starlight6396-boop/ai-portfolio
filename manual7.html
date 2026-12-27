@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>操作說明 土木工地日常行政與材料進出貨管理系統｜蔡佳彤</title><link rel="stylesheet" href="assets/style.css"></head><body class="u"><div class="wrap man"><nav class="pn"><a href="unit7.html">← 回單元7作品</a><a href="index.html">回九宮格</a><span></span></nav><header class="uh c7"><div class="mid"><svg class="dd" viewBox="0 0 50 50" aria-hidden="true"><path d="M5 30h17v12H5zM24 30h18v12H24zM14 17h18v12H14z"/><path d="M9 35h8M28 35h9M18 22h9M34 8l8 6M36 5l8 6"/></svg><b class="no">單元7　操作說明</b><h1>土木工地日常行政與<wbr>材料進出貨管理系統</h1></div></header><main><p class="lead">說明書中的截圖與數字為 115 年 12 月 25 日的資料，之後有人操作網站，畫面上的數字會跟著變動。</p><nav class="toc" aria-label="目錄"><b>目錄</b><a href="#s1">一、系統簡介</a><a href="#s2">二、建立廠商與供應品項</a><a href="#s3">三、登記進出貨與庫存警示</a><a href="#s4">四、資料庫存入驗證</a><a href="#s5">五、資料查詢與每月帳單</a></nav><section id="s1"><h2>一、系統簡介</h2><p><strong>網址：</strong></p><p><a href="https://starlight6396-boop.github.io/construction-log1/" rel="noopener" target="_blank">https://starlight6396-boop.github.io/construction-log1/</a>（免登入，電腦與手機皆可開啟）</p><p>本系統把工地每天要登記的材料、廠商、單據、零用金與機具放在同一個網頁。資料存放於 Firebase Firestore 雲端資料庫，換一台裝置開啟，看到的是同一份資料。剛開啟時會顯示「資料載入中」，數秒後即可使用。</p><div class="tb"><table>
+
+<thead>
+<tr>
+<th><strong>作業要求</strong></th>
+<th><strong>系統功能</strong></th>
+<th><strong>資料表（筆數）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 材料進出貨管理</td>
+<td>登記進出數量，自動計算庫存，不足時亮紅燈</td>
+<td>materials（4）</td>
+</tr>
+<tr>
+<td>2. 協力廠商名錄</td>
+<td>名稱、工種、電話、統編、評價與供應品項</td>
+<td>vendors（6）</td>
+</tr>
+<tr>
+<td>3. 進貨單據與廠商</td>
+<td>點選單據查詢廠商、單價與請款狀態</td>
+<td>materialLogs（7）</td>
+</tr>
+<tr>
+<td>4. 零用金與機具</td>
+<td>便當費、耗材月結；夯實機、發電機借還</td>
+<td>expenses（2） equipmentLoans（3）</td>
+</tr>
+</tbody>
+</table></div><figure class="shot "><a href="assets/m7-1.jpg"><img src="assets/m7-1.jpg" alt="圖1　系統首頁：左側為五個功能選單，右側為庫存現況" loading="lazy"></a><figcaption>圖1　系統首頁：左側為五個功能選單，右側為庫存現況</figcaption></figure></section><section id="s2"><h2>二、建立廠商與供應品項</h2><p>材料由廠商供應，所以先建立廠商，再到廠商底下新增供應品項。</p><ol>
+<li><p>點選左側「<strong>協力廠商</strong>」，按右上角「<strong>新增協力廠商</strong>」。</p></li>
+<li><p>填入名稱、工種、電話、8 碼統編與評價後儲存。</p></li>
+<li><p>接著填寫供應品項的名稱、規格、單位與參考單價；純施工的廠商可以略過。</p></li>
+<li><p>日後要增加品項，按廠商卡片上的「<strong>供應品項</strong>」，再按「<strong>新增品項</strong>」。</p></li>
+</ol><figure class="shot "><a href="assets/m7-2.jpg"><img src="assets/m7-2.jpg" alt="圖2　協力廠商名錄：可依名稱、電話、統編搜尋，或依工種篩選" loading="lazy"></a><figcaption>圖2　協力廠商名錄：可依名稱、電話、統編搜尋，或依工種篩選</figcaption></figure><figure class="shot " style="max-width:460px"><a href="assets/m7-3.jpg"><img src="assets/m7-3.jpg" alt="圖3　廠商詳細資料：永鑫建材供應水泥與砂石" loading="lazy"></a><figcaption>圖3　廠商詳細資料：永鑫建材供應水泥與砂石</figcaption></figure></section><section id="s3"><h2>三、登記進出貨與庫存警示</h2><figure class="shot " style="max-width:460px"><a href="assets/m7-4.jpg"><img src="assets/m7-4.jpg" alt="圖4　登記材料進貨表單" loading="lazy"></a><figcaption>圖4　登記材料進貨表單</figcaption></figure><ol>
+<li><p>在「<strong>材料進出貨</strong>」按「<strong>登記進貨</strong>」。</p></li>
+<li><p>先選供貨廠商，品項選單只會列出該廠商供應的材料。</p></li>
+<li><p>輸入數量，系統帶入單位與參考單價，並算出複價。</p></li>
+<li><p>選擇請款狀態後，按「<strong>確認登記</strong>」。</p></li>
+<li><p>領料時按「<strong>登記出貨</strong>」，選材料並輸入數量，庫存隨即扣減。</p></li>
+</ol><p><strong>庫存計算：</strong>進貨合計減出貨合計，由系統計算，無法手動修改。</p><p><strong>紅燈條件：</strong>現有庫存低於安全庫存。水泥進貨 120 包、出貨 92 包，剩 28 包，低於安全庫存 50 包，因此亮紅燈。</p><figure class="shot "><a href="assets/m7-5.jpg"><img src="assets/m7-5.jpg" alt="圖5　水泥庫存不足，卡片與上方提示同時亮紅燈" loading="lazy"></a><figcaption>圖5　水泥庫存不足，卡片與上方提示同時亮紅燈</figcaption></figure><figure class="shot "><a href="assets/m7-6.jpg"><img src="assets/m7-6.jpg" alt="圖6　進出貨紀錄，可依材料與進出類型篩選" loading="lazy"></a><figcaption>圖6　進出貨紀錄，可依材料與進出類型篩選</figcaption></figure></section><section id="s4"><h2>四、資料庫存入驗證</h2><p>以 115 年 12 月 25 日登記的預拌混凝土 300 m³ 為例，比對同一筆資料在網頁、雲端資料庫與 .db 檔的內容。</p><figure class="shot " style="max-width:460px"><a href="assets/m7-7.jpg"><img src="assets/m7-7.jpg" alt="圖7　網頁上的進貨單據" loading="lazy"></a><figcaption>圖7　網頁上的進貨單據</figcaption></figure><h3>（一）雲端資料庫匯出的紀錄</h3><p>按左下角「匯出全部資料」，系統會重新讀取 Firestore 並下載成 JSON 檔。該筆紀錄如下（節錄）：</p><pre class="code">&quot;id&quot;: &quot;mlog_1798199702955_03kkwy&quot;
+&quot;type&quot;: &quot;in&quot;
+&quot;vendorNameSnapshot&quot;: &quot;貓咪預拌廠&quot;
+&quot;quantity&quot;: 300
+&quot;unitPrice&quot;: 2400
+&quot;totalPrice&quot;: 720000
+&quot;billingStatus&quot;: &quot;未請款&quot;
+&quot;note&quot;: &quot;A區擋土牆&quot;
+&quot;createdAt&quot;: &quot;2026-12-25T11:55:03.528Z&quot;</pre><p>createdAt 為國際標準時間，換算臺灣時間是 19 時 55 分。</p><h3>（二）.db 檔查詢結果</h3><p>網站即時讀寫的資料庫是 Firestore，construction.db 由上述 JSON 檔轉換為 SQLite 格式。採用此方式的理由如下：</p><ol>
+<li><p><strong>符合題目架構：</strong>作業的架構圖採用雲端資料庫，各裝置可讀寫同一份資料。</p></li>
+<li><p><strong>資料能長期保存：</strong>網站放在 GitHub Pages，只提供網頁檔案，無法讀寫 .db 檔；Firestore 獨立於網站之外，網站重新上傳時，資料不受影響。</p></li>
+<li><p><strong>便於繳交與查驗：</strong>Firestore 的資料存放於雲端，專案內沒有 .db 檔，因此匯出轉換一份。此檔為 115 年 12 月 25 日 21 時 42 分的資料，之後網站的異動不會同步。</p></li>
+</ol><pre class="code">SELECT date, vendorNameSnapshot, quantity, unitPrice, totalPrice, billingStatus
+FROM materialLogs WHERE id = &#x27;mlog_1798199702955_03kkwy&#x27;;</pre><div class="tb"><table>
+
+<thead>
+<tr>
+<th><strong>date</strong></th>
+<th><strong>vendorNameSnapshot</strong></th>
+<th><strong>quantity</strong></th>
+<th><strong>unitPrice</strong></th>
+<th><strong>totalPrice</strong></th>
+<th><strong>billingStatus</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-25</td>
+<td>貓咪預拌廠</td>
+<td>300</td>
+<td>2,400</td>
+<td>720,000</td>
+<td>未請款</td>
+</tr>
+</tbody>
+</table></div><h3>（三）筆數核對</h3><div class="tb"><table>
+
+<thead>
+<tr>
+<th><strong>資料表</strong></th>
+<th><strong>vendors</strong></th>
+<th><strong>materials</strong></th>
+<th><strong>vendorItems</strong></th>
+<th><strong>materialLogs</strong></th>
+<th><strong>expenses</strong></th>
+<th><strong>equipmentLoans</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firestore 匯出</td>
+<td>6</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>.db 檔</td>
+<td>6</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+<td>2</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div><p>三處的廠商、數量、單價與金額相同，各資料表筆數也一致，資料已成功存入。</p></section><section id="s5"><h2>五、資料查詢與每月帳單</h2><p><strong>進貨單據：</strong>可依請款狀態或廠商篩選，點選任一筆即可查看廠商電話、單價與複價。</p><figure class="shot "><a href="assets/m7-8.jpg"><img src="assets/m7-8.jpg" alt="圖8　進貨單據查詢結果，共 4 筆" loading="lazy"></a><figcaption>圖8　進貨單據查詢結果，共 4 筆</figcaption></figure><p><strong>每月帳單：</strong>選擇月份後，系統彙整各廠商當月帳款，另計 5% 營業稅，並可列印 A4 帳單。</p><figure class="shot "><a href="assets/m7-9.jpg"><img src="assets/m7-9.jpg" alt="圖9　115 年 12 月帳單：廠商帳款含稅 1,374,135 元" loading="lazy"></a><figcaption>圖9　115 年 12 月帳單：廠商帳款含稅 1,374,135 元</figcaption></figure><p><strong>零用金與機具：</strong>雜支依月份合計；機具超過預計歸還日仍未歸還時，以紅底標示。</p><figure class="shot "><a href="assets/m7-10.jpg"><img src="assets/m7-10.jpg" alt="圖10　12 月零用金 5,610 元；夯實機 1 台逾期未還" loading="lazy"></a><figcaption>圖10　12 月零用金 5,610 元；夯實機 1 台逾期未還</figcaption></figure></section></main><nav class="pn"><a href="unit7.html">← 回單元7作品</a><a href="index.html">回九宮格</a><span></span></nav></div><footer>蔡佳彤　個人 AI 學習歷程　115 學年度第 1 學期　電腦應用實作實習<br>本網站由 Claude 協助製作</footer><script>document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){var t=b.nextElementSibling.textContent,f=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();return k},d=function(k){b.textContent=k?'已複製 ✓':'請手動選取';setTimeout(function(){b.textContent='複製'},1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){d(true)},function(){d(f())});else d(f())}})</script></body></html>

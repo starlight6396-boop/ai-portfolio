@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>製作手冊 施工日誌 App｜蔡佳彤</title><link rel="stylesheet" href="assets/style.css"></head><body class="u"><div class="wrap man"><nav class="pn"><a href="unit5.html">← 回單元5作品</a><a href="index.html">回九宮格</a><span></span></nav><header class="uh c5"><div class="mid"><svg class="dd" viewBox="0 0 50 50" aria-hidden="true"><path d="M9 25q0-15 15-15t15 15M5 26h38q1 5-2 5H7q-3 0-2-5zM20 11v10M28 11v10"/><path d="M13 36h22M13 41h15"/></svg><b class="no">單元5　製作手冊</b><h1>施工日誌 App</h1></div></header><main><p class="lead">把原本的 Excel 施工日誌用提示詞在 AI Studio 做成網頁 App，網站放在 GitHub Pages，資料存在 Firebase 雲端。以下依製作順序整理，提示詞保留原文。</p><nav class="toc" aria-label="目錄"><b>目錄</b><a href="#s1">已定案的規格</a><a href="#s2">第 0 步：AI Studio 帳號與介面</a><a href="#s3">範例資料與驗收數字</a><a href="#s4">提示詞 1～5</a><a href="#s5">追加修改</a><a href="#s6">修改 G：雲端儲存（瀏覽免登入、編輯用密碼解鎖）</a><a href="#s7">上架到 GitHub</a><a href="#s8">資料來源</a></nav><section id="s1"><h2>已定案的規格</h2><p>只做承商用的施工日誌，用真實工項但縮成 40 項，資料存在 Firebase 雲端，沒有加 AI 功能。</p><div class="tb"><table>
+
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日誌種類</td>
+<td>只做施工日誌（承商角度），對應課程的「監工日誌」題目</td>
+</tr>
+<tr>
+<td>資料</td>
+<td>原工程真實工項 40 項：抽水站結構與開挖 14、機械 1、管線 14、間接費 8、自動計算 3</td>
+</tr>
+<tr>
+<td>去識別化</td>
+<td>工程名稱「養殖生產區海水供水系統（供水站及輸配水管線A區工程）」；承攬廠商「示範營造股份有限公司」</td>
+</tr>
+<tr>
+<td>儲存</td>
+<td>Firebase Firestore 雲端；瀏覽免登入，編輯要輸入密碼解鎖；可匯出／匯入 JSON 備份（第一版存在瀏覽器，修改 G 改成雲端）</td>
+</tr>
+<tr>
+<td>上架</td>
+<td>GitHub Pages，帳號 starlight6396-boop，repository 名稱 construction-log2（Public）</td>
+</tr>
+<tr>
+<td>輸入方式</td>
+<td>選日期 → 工項清單填本日數量；預設只顯示常用工項，可切換全部、依分類或關鍵字篩選</td>
+</tr>
+<tr>
+<td>預定進度</td>
+<td>每段 20 天、段內平均分配到每天；預設依原契約 1A 版進度曲線的形狀縮放；可管理多個版本</td>
+</tr>
+<tr>
+<td>工期</td>
+<td>契約金額佔原工程約 40%，核定工期依比例取整為 300 天（115/11/02 開工、116/08/28 完工）</td>
+</tr>
+<tr>
+<td>利潤、保險、營業稅</td>
+<td>依直接工程費的完成比例自動帶入，不用手填</td>
+</tr>
+<tr>
+<td>材料</td>
+<td>對應多個工項自動加總，另可手動補填（基樁水中混凝土、基樁鋼筋籠）</td>
+</tr>
+<tr>
+<td>AI 功能</td>
+<td>不做。純網頁的程式碼全部公開，直接呼叫 Gemini 會讓 API 金鑰跟著外流</td>
+</tr>
+<tr>
+<td>列印</td>
+<td>公共工程施工日誌格式，只列本日有數量的工項；落後、超量提醒只在畫面上顯示</td>
+</tr>
+</tbody>
+</table></div></section><section id="s2"><h2>第 0 步：AI Studio 帳號與介面</h2><p>AI Studio 只負責做 App 和預覽，上架走 GitHub。用個人 Gmail 登入，修改 G 建立的 Firebase 專案也會在這個帳號底下。</p><ol>
+<li><p>打開 aistudio.google.com，用個人 Gmail 登入；第一次會要你同意服務條款。</p></li>
+<li><p>點左側選單的「Build」。</p></li>
+<li><p>輸入框旁的模型選單：選 Gemini 3.8 Flash（免費帳號能用的最新模型）。Gemini 4 Argon 標著 Paid 要付費，不用選。不要按「I'm feeling lucky」。</p></li>
+<li><p>貼上提示詞 1 送出。畫面會分成兩邊：左邊是對話和檔案列表（index.tsx、metadata.json 等），右邊是即時預覽（Preview）。等它寫完，大約 1～3 分鐘。</p></li>
+<li><p>「啟用 Firebase」的卡片留到修改 G1 再按 Enable，提示詞 1～5 還用不到資料庫。</p></li>
+<li><p>每次修改都會留下一個 checkpoint。改壞了就在那則訊息按「Restore」回到上一版；「View diff」可以看它改了什麼。</p></li>
+<li><p>右上角狀態顯示「Unsaved」時按存檔圖示（存到 Google Drive）。每完成一段提示詞就存一次。</p></li>
+<li><p>預覽可以直接點、直接輸入，等於在用真的 App。預覽底下的標註工具可以點選畫面上的元件，寫下要怎麼改，再按「Add to chat」。</p></li>
+</ol></section><section id="s3"><h2>範例資料與驗收數字</h2><p>範例資料為 sample-data.json（約 17KB），用記事本打開、全選複製，貼到提示詞 1 的最後面。如果 AI Studio 輸入框有迴紋針或「+」可以附檔，直接附檔也可以。</p><p>檔案內容：</p><ul>
+<li><p>40 個工項。項次、名稱、單位、數量、單價都照原詳細價目表，契約總價 438,406,479 元。</p></li>
+<li><p>3 個自動計算工項的契約金額依 9.7%／0.3%／5% 重算，分別是壹.三.1 利潤及管理費、壹.三.2 保險費、壹.四 營業稅。</p></li>
+<li><p>1A 版預定進度：15 段、每段 20 天，合計 100%。</p></li>
+<li><p>7 種材料、13 種工別、9 種機具，都是原本 Excel 的清單。</p></li>
+<li><p>6 天日誌（115/11/02～11/07）：搬自原工程 114/09/06～09/11 的真實紀錄，只改日期，包含數量、天氣、人機、施工概況和取樣紀錄。</p></li>
+</ul><p>做完提示詞 3 之後，用下表核對 App 算得對不對（我用程式照同一套規則算過，取小數 2 位）。</p><div class="tb"><table>
+
+<thead>
+<tr>
+<th>日期</th>
+<th>表報編號</th>
+<th>本日進度 %</th>
+<th>實際累計 %</th>
+<th>預定累計 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>115/11/07</td>
+<td>6</td>
+<td>0.55</td>
+<td>1.77</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>115/11/06</td>
+<td>5</td>
+<td>0.44</td>
+<td>1.23</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>115/11/05</td>
+<td>4</td>
+<td>0.06</td>
+<td>0.78</td>
+<td>0.12</td>
+</tr>
+<tr>
+<td>115/11/04</td>
+<td>3</td>
+<td>0.44</td>
+<td>0.72</td>
+<td>0.09</td>
+</tr>
+<tr>
+<td>115/11/03</td>
+<td>2</td>
+<td>0.07</td>
+<td>0.28</td>
+<td>0.06</td>
+</tr>
+<tr>
+<td>115/11/02</td>
+<td>1</td>
+<td>0.21</td>
+<td>0.21</td>
+<td>0.03</td>
+</tr>
+</tbody>
+</table></div><p>另外抓幾個 115/11/07 的點來對：</p><ul>
+<li><p>本日金額 2,397,447 元（其中自動計算工項 327,275 元）。</p></li>
+<li><p>壹.一.1.12 全套管基樁 L=38M 累計 194 M；普通工累計 74 人。</p></li>
+<li><p>材料「水中混凝土 280（基樁）」累計 144 M3，是手動補填的。</p></li>
+</ul><p>實際進度比預定超前很多，是因為這 6 天搬的是原工程打基樁的忙碌期，而預定曲線剛開工時很平。算法本身沒有錯。</p></section><section id="s4"><h2>提示詞 1～5</h2><p>一次只貼一段。每段做完先照「檢查」試用、存檔，沒問題才貼下一段；一次全部貼進去最容易改壞。</p><p>提示詞 1 寫的「不要用 Firebase」和「存在瀏覽器 localStorage」是第一版的做法，已由修改 G 取代。提示詞原文保留，當作開發紀錄。</p><h3>提示詞 1：資料與版面骨架</h3><details class="pm"><summary>提示詞原文｜提示詞 1：資料與版面骨架</summary><button type="button" class="cp">複製</button><pre>請用 React + TypeScript 做一個網頁 App「施工日誌App」，給台灣公共工程承攬廠商的工地內業人員每天填施工日誌、計算進度並列印。
+介面全部用繁體中文；日期顯示民國年（例：115/11/02）。
+不要用 Firebase、不要登入、不要呼叫任何 AI API。所有資料存在瀏覽器 localStorage（key：constructionLogApp_v1）。
+第一次開啟（localStorage 沒資料）時，載入下面的 JSON 當初始資料。
+
+這一步只做資料載入和版面骨架：
+1. 上方標題列：工程名稱、承攬廠商。
+2. 四個分頁：①每日日誌 ②工項總表 ③進度 ④設定。
+3. 「②工項總表」先做完：依 items 列出 項次、施工項目、單位、契約數量、單價、複價、分類；用 headings 插入大項標題列（例如「壹.一.1 抽水站結構工程」）；可以依分類篩選、用關鍵字搜尋；最下面顯示契約總價。
+4. 「④設定」先放三個按鈕：匯出 JSON（下載備份檔）、匯入 JSON、還原範例資料（要先跳確認視窗）。
+5. 其他分頁先顯示「建置中」。
+
+資料結構：
+- project：工程基本資料。approvedDuration＝核定工期（天）；extensionDays＝展延天數；contractTotal＝契約總價。
+- items：工項。group 有「直接工程費」「間接工程費」「自動計算」三種；amount＝複價。
+- plannedSchedule：預定進度。versions 每個版本有多個 segments，每段 percent 是該段要完成的契約總價百分比；activeVersion 是使用中的版本。
+- materials：材料。linkedItems 是對應的工項項次；extraContractQty 是工項以外另加的契約數量。
+- laborTypes／equipmentTypes：工別、機具清單。
+- dailyLogs：每日日誌。quantities 的 key 是項次、value 是本日完成數量；materialManual 是材料手動補填量。
+
+初始資料 JSON：
+（在這一行下面貼上 sample-data.json 的全部內容）</pre></details><p>檢查：工項總表有 40 項，底部契約總價是 438,406,479；重新整理頁面後資料還在。</p><h3>提示詞 2：每日日誌輸入</h3><details class="pm"><summary>提示詞原文｜提示詞 2：每日日誌輸入</summary><button type="button" class="cp">複製</button><pre>接著做「①每日日誌」分頁：
+1. 最上方選日期，預設今天；也要有「前一天／後一天」按鈕。該日已有日誌就載入，沒有就建立空白日誌。表報編號＝日期－開工日＋1，顯示在日期旁。日期在開工日之前或完工日之後，顯示「不在工期內」。
+2. 基本欄位：上午天氣、下午天氣（下拉選單：晴、陰、雨、颱風、其他），以及「本日不計工期」勾選框。
+3. 施工項目數量：
+- 只列 group 為「直接工程費」「間接工程費」的工項。「自動計算」的工項不能輸入，顯示「自動帶入」和自動算出的數量。
+- 預設只顯示「常用工項」：最近 14 天內填過數量的工項，加上我按星號收藏的工項（收藏存在 localStorage）。
+- 要有「顯示全部」切換、分類篩選、關鍵字搜尋。
+- 每列顯示：項次、施工項目、單位、契約數量、本日數量（輸入框）、累計數量（開工到當天，含當天）。
+- 累計數量 &gt; 契約數量時，整列標紅並寫「超出契約數量」。
+4. 文字段落（每段可以新增、刪除單行）：一、施工概況（constructionSummary）；五、施工前檢查事項（preWorkChecks）；六、施工取樣試驗紀錄（samplingTests）；七、通知協力廠商辦理事項（subcontractorNotices）；八、重要事項紀錄（importantNotes）。另有「四、是否有須設置技術士之專業工程」用「有／無」選擇（technicianRequired）。
+5. 人員：依 laborTypes 每種一個數字輸入框（本日人數），旁邊顯示累計人數。機具：依 equipmentTypes 同樣做法。
+6. 材料：依 materials 列出。本日使用量＝linkedItems 工項的本日數量加總＋手動補填量（materialManual，可輸入）。契約數量＝linkedItems 工項的契約數量加總＋extraContractQty。也顯示累計使用量；有 note 的材料在名稱下方用小字顯示 note。
+7. 任何修改都自動存檔，右上角顯示「已儲存」。</pre></details><p>檢查：切到 115/11/07，基樁 L=38M 本日 74、累計 194；普通工本日 13、累計 74；換一天再切回來，剛輸入的數字還在。</p><h3>提示詞 3：計算規則與進度分頁</h3><details class="pm"><summary>提示詞原文｜提示詞 3：計算規則與進度分頁</summary><button type="button" class="cp">複製</button><pre>接著做計算規則和「③進度」分頁。計算規則請寫成獨立的檔案（例如 calc.ts），每日日誌、進度、列印都共用同一套。
+
+【實際進度】
+- 本日金額＝Σ（本日數量×單價），包含直接工程費、間接工程費和自動計算三種工項。
+- 自動計算工項（壹.三.1、壹.三.2、壹.四）的本日數量＝當天「直接工程費」工項的本日金額合計 ÷ 所有「直接工程費」工項的 amount 合計。
+- 本日進度％＝本日金額 ÷ 契約總價 ×100；實際累計進度％＝開工日到當天的本日金額加總 ÷ 契約總價 ×100。
+- 分類統計（土建、機械、輸水、其他）：各類的契約占比、本日金額、累計金額、累計進度％。
+
+【預定進度】
+- 用 activeVersion 版本的 segments：每段的 percent 平均分配到該段每一天（startDay 到 endDay，第 1 天＝開工日）。
+- 預定累計進度％＝第 1 天到當天的每日預定進度加總。
+
+【工期】
+- 累計工期＝開工日到當天的天數－期間勾選「不計工期」的天數。
+- 剩餘工期＝核定工期＋展延天數－累計工期。
+
+【③進度分頁】
+1. 選一個日期（預設是最後一筆日誌的日期），大字顯示預定累計進度、實際累計進度、差異（實際－預定）。差異 &lt; 0 顯示紅色「落後」，≥ 0 顯示綠色「超前」。
+2. S 曲線折線圖：橫軸日期；預定累計進度畫完整條，實際累計進度畫到最後一筆日誌。
+3. 分類統計表：四類加合計。
+4. 「累計超量工項」清單：累計數量 &gt; 契約數量的工項；沒有就寫「無」。
+5. 「①每日日誌」頁的日期旁，也顯示當天的預定累計％和實際累計％。</pre></details><p>檢查：對上一節的驗收表；115/11/07 實際累計 1.77%、預定累計 0.18%，顯示綠色「超前」。</p><p>用 Flash 模型時，提示詞 3 貼完後接著再貼這段，讓它自己對答案：</p><details class="pm"><summary>提示詞原文｜提示詞 3：計算規則與進度分頁</summary><button type="button" class="cp">複製</button><pre>請用範例資料自我檢查計算結果，四捨五入到小數 2 位應該是：
+115/11/02 實際累計 0.21%、預定累計 0.03%
+115/11/04 實際累計 0.72%、預定累計 0.09%
+115/11/07 實際累計 1.77%、預定累計 0.18%、本日金額 2,397,447 元
+不一致的話，請找出 calc.ts 哪裡和規則不同並修正，再回報三天的結果給我看。</pre></details><h3>提示詞 4：設定頁（工程資料與預定進度版本）</h3><details class="pm"><summary>提示詞原文｜提示詞 4：設定頁（工程資料與預定進度版本）</summary><button type="button" class="cp">複製</button><pre>在「④設定」分頁加入：
+1. 工程基本資料編輯：工程名稱、承攬廠商、開工日期、核定工期、工期展延天數。完工日期自動算＝開工日＋核定工期＋展延天數－1。
+2. 預定進度版本管理：
+- 下拉選單切換使用中的版本（activeVersion）；可以新增版本（複製目前版本）、改名、刪除（至少保留一個）。
+- 版本的分段表欄位：起始天、結束天、起訖日期（自動換算民國年）、本段預定％、每日預定％（自動＝本段％÷天數）、累計％。
+- 可以新增段、刪除段、修改起訖天和本段％。
+- 表格下方顯示所有分段％的合計，不等於 100％ 時用紅字提醒。
+3. 原本的匯出 JSON、匯入 JSON、還原範例資料按鈕保留。</pre></details><p>檢查：完工日期顯示 116/08/28；把展延改成 10，完工日和剩餘工期跟著變；改完記得改回 0。</p><h3>提示詞 5：列印施工日誌</h3><details class="pm"><summary>提示詞原文｜提示詞 5：列印施工日誌</summary><button type="button" class="cp">複製</button><pre>在「①每日日誌」頁上方加「列印施工日誌」按鈕，開啟列印預覽，用 window.print() 列印，可以存成 PDF。格式照台灣「公共工程施工日誌」：
+- A4 直式，邊界約 1.5cm；字型用標楷體（DFKai-SB、BiauKai，找不到就用 serif）；表格細黑框線。
+- 標題「公共工程施工日誌」置中。
+- 表頭表格：表報編號、本日天氣（上午／下午）、填表日期（民國年）；工程名稱、承攬廠商名稱；核定工期、累計工期、剩餘工期、工期展延天數；開工日期、完工日期；預定進度（％）、實際進度（％），百分比取小數 2 位。
+- 一、依施工計畫書執行按圖施工概況（含約定之重要施工項目及完成數量等）：先列施工概況文字，再列表格：項次、施工項目、單位、契約數量、本日完成數量、累計完成數量、備註。只列本日數量不是 0 的工項，自動計算工項不列。累計超過契約數量的，備註寫「超出契約數量」。
+- 二、工地材料管理概況（含約定之重要材料使用狀況及數量等）：材料名稱、單位、契約數量、本日使用數量、累計使用數量、備註。全部材料都列。
+- 三、工地人員及機具管理（含約定之出工人數及機具使用情形及數量）：左半邊「工別／本日人數／累計人數」，右半邊「機具名稱／本日使用數量／累計使用數量」，全部都列。
+- 四、本日施工項目是否有須依「營造業專業工程特定施工項目應置之技術士種類、比率或人數標準表」規定應設置技術士之專業工程：□有 □無（依資料打勾）。
+- 五、工地職業安全衛生事項之督導、公共環境與安全之維護及其他工地行政事務：（一）施工前檢查事項：
+- 六、施工取樣試驗紀錄：
+- 七、通知協力廠商辦理事項：
+- 八、重要事項記錄：
+- 五～八沒有內容時寫「無」。
+- 最下方：簽章：【工地主任】（註3）：＿＿＿＿＿＿＿＿
+- 列印時隱藏所有按鈕、分頁、輸入框，只印日誌本身；表格跨頁時表頭重複。
+- 落後、超量等提醒只在畫面上顯示，不要印出來（備註欄的「超出契約數量」例外）。</pre></details><p>檢查：印 115/11/04，第一項的工項表只有基樁 L=38M、沉陷觀測釘兩列，取樣試驗有 3 行；存成 PDF 看看排版有沒有跑掉。</p></section><section id="s5"><h2>追加修改</h2><p>提示詞 1～5 跑完後的修改，一次貼一段。修改 E 的瀏覽器容量提醒和修改 F 的瀏覽器密碼，後來由修改 G 取代，原文保留。</p><h3>修改 A：工項篩選改成四種模式（115/11/08）</h3><p>原本「常用工項」是最近 14 天有數量的工項加上星號工項，所以沒點星號也會出現。原因在提示詞 2 的規格，Gemini 是照規格做的。</p><details class="pm"><summary>提示詞原文｜修改 A：工項篩選改成四種模式（115/11/08）</summary><button type="button" class="cp">複製</button><pre>請修改「①每日日誌」的工項篩選，其他功能不要改：
+1. 拿掉「最近 14 天填過數量就算常用」的規則。常用工項只看星號：點亮星星才算，再點一次取消。
+2. 原本的「顯示全部」切換，改成四個並排的按鈕（一次只能選一個）：
+① 今日施作：只顯示「選定的那一天」本日數量不是 0 的工項。
+② 星號＋今日施作：星號工項和今日施作工項的聯集，不重複。
+③ 星號常用：只顯示點亮星星的工項。
+④ 全部工項。
+3. 預設是 ②；記住上次選的模式（存 localStorage）。每個按鈕上顯示符合的項數，例如「今日施作 (3)」。
+4. 分類篩選和關鍵字搜尋保留，跟這四種模式可以同時使用。
+5. 「自動計算」工項（壹.三.1、壹.三.2、壹.四）只在④全部工項顯示。
+6. 在 ① 或 ② 模式下把某項數量改成 0 時，不要立刻讓那一列消失（防止打字打到一半不見）；等切換模式、換日期或重新整理後才重新篩選。
+7. 篩選後沒有工項時，顯示提示文字，例如「今天還沒有施作工項，切到『星號常用』或『全部工項』填寫」。</pre></details><p>檢查：115/11/04 選①應該只有 2 項（基樁 L=38M、沉陷觀測釘）；還沒點任何星星時③是空的；點一顆星後②變 3 項。</p><h3>修改 B：A4 自動分頁列印（115/11/08）</h3><details class="pm"><summary>提示詞原文｜修改 B：A4 自動分頁列印（115/11/08）</summary><button type="button" class="cp">複製</button><pre>列印功能要能直接用 A4 紙印，內容超過一頁時自動分頁。只改列印相關的程式和 CSS，其他功能不要改：
+1. 加上 @page { size: A4 portrait; margin: 15mm; }。
+2. 列印時，日誌內容的所有外層容器都要取消固定高度、max-height、overflow:hidden 或 overflow:auto、position:fixed 或 absolute、transform 縮放，以及 flex 或 grid 高度限制。如果列印預覽是彈出視窗，列印時要讓它變成一般文件流，不要卡在一個畫面的高度裡。
+3. 列印時隱藏 App 的其他部分（標題列、分頁按鈕、輸入畫面），用 display:none，不要用 visibility:hidden（會占空間產生空白頁）。
+4. 表格跨頁時：thead 設 display: table-header-group，每頁重複表頭；每一列 tr 設 break-inside: avoid，不要把一列切成兩半。
+5. 「一、二、三…」各段標題設 break-after: avoid，不要讓標題孤零零留在頁尾。「簽章」那一行和八、重要事項記錄的最後一行放在同一頁。
+6. 每頁頁尾置中印「第 X 頁」；如果瀏覽器不支援用 CSS 產生頁碼，就略過這一項，不要為了頁碼改動版面。
+7. 字級：內文 11pt、表格 10pt，工項名稱太長就自動換行，不要縮小字或被截掉。</pre></details><p>檢查：在「全部工項」把 10 項以上都填數量，再印成 PDF：要自動分成 2 頁以上、第 2 頁有表頭、沒有內容被切掉。測完記得把那些數量刪掉，或在設定頁還原範例資料。</p><h3>修改 C：日誌清單與刪除（新增、查詢、修改、刪除）</h3><details class="pm"><summary>提示詞原文｜修改 C：日誌清單與刪除（新增、查詢、修改、刪除）</summary><button type="button" class="cp">複製</button><pre>請加入日誌的查詢與刪除功能，其他功能不要改：
+1. 新增一個分頁「日誌清單」，放在①每日日誌後面。列出所有已建立的日誌，欄位：表報編號、日期（民國年）、天氣、施作工項數、本日金額、本日進度%、實際累計%、是否不計工期。預設日期新的在上面。
+2. 清單上方可以查詢：起訖日期區間、關鍵字（搜尋施工概況、重要事項等文字和工項名稱）、「只看有超量工項的日子」。上方顯示符合的筆數。
+3. 每一列有「開啟」按鈕（跳到①每日日誌的那一天，可修改）和「刪除」按鈕。
+4. ①每日日誌頁也加「刪除這天的日誌」按鈕。
+5. 刪除前一定要跳出確認視窗，顯示「確定刪除 115/11/04 的日誌？刪除後累計數量和進度會重新計算」。確認視窗請用現有的 ConfirmModal 元件，不要用 window.confirm 或 alert（預覽環境會擋掉）。
+6. 刪除後顯示 5 秒的「已刪除，復原」提示，按復原就把那天的日誌放回去。</pre></details><p>檢查：刪掉 115/11/04 後，115/11/07 的基樁 L=38M 累計從 194 變 134；按復原變回 194。</p><h3>修改 D：輸入檢查（空白、錯誤日期、不合理數值）</h3><details class="pm"><summary>提示詞原文｜修改 D：輸入檢查（空白、錯誤日期、不合理數值）</summary><button type="button" class="cp">複製</button><pre>請加入輸入檢查，其他功能不要改。所有提示都顯示在欄位旁邊，不要用 alert：
+1. 數量類欄位（本日數量、人數、機具數、材料補填量）：
+- 只能輸入數字；輸入文字或負數時欄位變紅、不存檔，顯示「請輸入 0 以上的數字」。
+- 人數、機具台數只能是整數；工項數量最多小數 3 位。
+- 清空欄位等於 0。
+- 「單位」由工項帶出，不能修改；單位是「式」的工項，累計超過 1 時提示「式的累計不應超過 1」。
+2. 不合理數值警告（可以存，但顯示橙色警告）：
+- 單日數量超過該工項契約數量的 20%：「單日數量偏高，請確認」。
+- 單一工別本日人數超過 100：「人數偏高，請確認」。
+- 累計超過契約數量的紅色提示維持原樣。
+3. 日期：
+- 日期輸入框只接受有效日期；無效時維持原本的日期。
+- 開工日之前、完工日（含展延）之後的日期：不能建立日誌，顯示「不在工期內（開工 115/11/02～完工 116/08/28）」。
+- 比今天晚的日期：可以開啟，但顯示「這是未來日期」。
+4. 列印前檢查：上午或下午天氣沒填、或施工概況是空白時，跳出 ConfirmModal：「以下欄位是空白：…，仍要列印嗎？」
+5. 設定頁：核定工期必須是正整數、展延天數是 0 以上的整數、工程名稱和承攬廠商不能空白；不符合就不存檔並提示。
+6. 匯入 JSON：檔案格式不對（不是 JSON、或缺少 project、items、dailyLogs）時，不覆蓋現有資料，顯示「匯入失敗：檔案格式不符」。</pre></details><p>檢查（每項都截圖，docx 第 8 項用）：數量打 -5、打 abc、人數打 2.5、日期選 115/10/01、天氣留空按列印、匯入一個 .txt 檔。</p><h3>修改 E：匯出 Excel、備份提醒與容量</h3><details class="pm"><summary>提示詞原文｜修改 E：匯出 Excel、備份提醒與容量</summary><button type="button" class="cp">複製</button><pre>請加入匯出與備份功能，其他功能不要改：
+1. 匯出 Excel（.xlsx，用 SheetJS 套件）：
+- ①每日日誌頁「匯出本日 Excel」：一個工作表，內容和列印版一樣（表頭、本日施作工項、材料、人員機具、文字段落）。檔名：施工日誌_115-11-07.xlsx。
+- 日誌清單頁「匯出全部 Excel」：三個工作表——「日誌清單」（清單頁的欄位）、「工項累計」（每項的項次、名稱、單位、契約數量、到最後一天的累計數量、完成率%）、「進度」（每天的預定累計%、實際累計%、差異）。
+- 數字存成數字格式（不是文字），金額加千分位。
+- SheetJS 載入失敗時，改匯出 CSV，檔案開頭加 UTF-8 BOM，讓 Excel 開啟時中文不會亂碼。
+2. 備份提醒：匯出 JSON 時記錄「上次備份時間」。超過 7 天沒備份（或從未備份）時，在標題列下方顯示黃色提示「已 X 天未備份，資料只存在這個瀏覽器，建議到設定頁匯出備份」，可以按關閉（當天不再顯示）。備份檔名：施工日誌備份_115-11-07.json。
+3. 設定頁顯示「資料狀態」：日誌筆數、工項數、目前資料大小（KB）、瀏覽器儲存上限約 5MB 的使用比例；超過 80% 時紅字提醒匯出備份。
+4. 計算效能：累計數量和進度用 useMemo 快取，只在資料變動時重算。</pre></details><p>檢查：匯出全部 Excel 用 Excel 打開，三個工作表都在、中文正常、「進度」工作表 115/11/07 是 1.77%。下載在預覽裡可能也會被擋，沒反應就發布後再測。</p><h3>修改 F：定稿鎖定、編輯密碼與修改紀錄</h3><p>定稿鎖定、修改原因和修改紀錄沿用到現在；密碼的部分已由修改 G 取代。當時密碼和資料都放在同一個瀏覽器裡，懂開發者工具的人可以直接改資料，所以後來改由 Firebase 伺服器驗證。</p><details class="pm"><summary>提示詞原文｜修改 F：定稿鎖定、編輯密碼與修改紀錄</summary><button type="button" class="cp">複製</button><pre>請加入日誌定稿鎖定和修改紀錄功能，其他功能不要改。所有輸入密碼、確認的視窗都用 ConfirmModal 或自製視窗，不要用 window.prompt、confirm、alert。
+
+1. 編輯密碼（設定頁）：
+- 可以「設定密碼」「變更密碼」（要輸入舊密碼）、「取消密碼」（要輸入密碼）。密碼至少 6 碼。
+- 不要存明碼：用 Web Crypto 的 SHA-256，加一個隨機 salt 後存雜湊值。
+- 範例資料預設沒有密碼。
+2. 日誌狀態：每篇日誌有「草稿」和「已定稿」兩種狀態。
+- ①每日日誌頁加「定稿」按鈕。定稿後所有欄位變成唯讀，日期旁顯示「🔒 已定稿」。
+- 按列印後，如果這篇還是草稿，提示「已列印，要定稿嗎？」。
+- 範例資料中 115/11/02～11/06 設為已定稿，115/11/07 是草稿。
+3. 解鎖修改：已定稿的日誌按「解鎖修改」，要輸入密碼（有設定密碼時）和「修改原因」（必填）。解鎖後可以修改，改完按「重新定稿」。
+4. 修改紀錄（auditLog）：
+- 解鎖時先存一份快照。重新定稿時和快照比對，把有變動的欄位各記一筆：紀錄時間、日誌日期與表報編號、欄位（例：壹.一.1.12 本日數量）、舊值 → 新值、修改原因。
+- 刪除已定稿的日誌也要密碼和原因，並記一筆「刪除日誌」。
+- 設定、變更、取消密碼、匯入 JSON、還原範例資料，也各記一筆。
+- 修改紀錄在畫面上只能看、不能改、不能刪。
+5. 新增「修改紀錄」分頁，列出所有紀錄（新的在上），可以用日誌日期篩選；「匯出全部 Excel」多一個「修改紀錄」工作表。
+6. 列印：曾經定稿後又修改過的日誌，在簽章列上方印一行小字「本日誌於 115/11/10 修正，修正紀錄 2 筆」。
+7. 有設定密碼時，匯入 JSON 和還原範例資料也要先輸入密碼。匯出的備份 JSON 不包含密碼雜湊值。
+8. 設定頁密碼區塊下方寫說明：「忘記密碼無法找回，只能清除瀏覽器的網站資料後，匯入備份 JSON。此密碼用於防止誤改，資料仍存在本機瀏覽器。」
+9. 定稿後順便備份：按「定稿」或「重新定稿」成功後，跳出視窗「已定稿。要現在備份嗎？」，按鈕「立即備份」和「稍後」。按「立即備份」就直接下載備份 JSON（和設定頁「匯出 JSON」同一個功能、同樣的檔名規則），並更新「上次備份時間」。視窗裡加一個「以後不要問」勾選框，可以在設定頁重新打開。下載失敗時顯示「備份未完成，請到設定頁手動匯出」。</pre></details><p>檢查：設密碼 → 開 115/11/04 按解鎖，打錯密碼要被擋 → 打對密碼、原因填「數量誤植」，把基樁 60 改 62 → 重新定稿 → 修改紀錄出現「60 → 62」一筆，列印頁有修正註記。測完把 62 改回 60（會再記一筆，這是正常的）。定稿後要跳出「要現在備份嗎？」，按立即備份會下載 JSON，標題列的未備份提醒消失（下載在預覽裡可能被擋，發布後再測）。</p></section><section id="s6"><h2>修改 G：雲端儲存（瀏覽免登入、編輯用密碼解鎖）</h2><p>資料改存在 Firebase Firestore。任何人打開網址不用登入就能看全部資料；新增、修改、刪除要先輸入編輯密碼。密碼由 Firebase 的伺服器驗證，未解鎖的寫入會被安全規則擋下，從瀏覽器的開發者工具也繞不過去。</p><p>動工前三件事：</p><ol>
+<li><p>用你平常填資料的瀏覽器（一般視窗）打開正式網址，到設定頁按「匯出 JSON」。這是你目前全部的資料，改完要靠它匯入雲端。</p></li>
+<li><p>改好、測完之前不要更新 GitHub，正式網址會繼續是能用的版本。</p></li>
+<li><p>G1、G2、G3 照順序分三次貼，G1 之後有一段要到 Firebase 控制台手動設定。</p></li>
+</ol><h3>G1：啟用 Firebase、編輯解鎖、安全規則</h3><p>先決定一個「編輯用 email」（可以用你的個人 Gmail），把下面兩處〈你的編輯用 email〉都換掉再貼。</p><details class="pm"><summary>提示詞原文｜G1：啟用 Firebase、編輯解鎖、安全規則</summary><button type="button" class="cp">複製</button><pre>這次要把資料改存到 Firebase，並改成「瀏覽免登入、編輯用密碼解鎖」。這一步先做 Firebase 啟用、解鎖機制和安全規則，資料讀寫下一步再改，其他功能不要動。
+1. 請啟用 Firebase（Firestore 和 Authentication），地區選 asia-east1。
+2. 編輯解鎖用 Firebase Authentication 的「電子郵件／密碼」登入，但畫面上不要出現 email 欄位或「登入」字樣：
+- 程式裡設定固定的編輯帳號 EDITOR_EMAIL = &quot;〈你的編輯用 email〉&quot;。
+- 標題列右側放「🔒 唯讀模式」按鈕；按下後跳出視窗，只輸入密碼，用 signInWithEmailAndPassword(EDITOR_EMAIL, 密碼) 解鎖。視窗用自製元件，不要用 window.prompt。
+- 解鎖成功後顯示「🔓 編輯模式」和「鎖定」按鈕，按鎖定就 signOut。
+- 登入狀態只保留到關閉分頁（browserSessionPersistence）。
+- 密碼錯誤顯示「密碼錯誤」；錯太多次被 Firebase 暫時擋下時，顯示「嘗試次數過多，請稍後再試」。
+- 唯讀模式下，新增、修改、刪除、匯入、定稿、解鎖修改等按鈕和輸入框都不能改資料；點到任何一個時，直接跳出同一個輸入密碼的解鎖視窗，視窗標題寫「輸入編輯密碼即可填寫資料」，解鎖後回到原本的畫面繼續操作。
+3. Firestore 安全規則（firestore.rules）照下面寫。不要用 match /{document=**} 這種萬用規則，因為規則只要有一條允許就會放行，會讓修改紀錄可以被改：
+rules_version = &#x27;2&#x27;;
+service cloud.firestore {
+match /databases/{database}/documents {
+function isEditor() {
+return request.auth != null &amp;&amp; request.auth.token.email == &quot;〈你的編輯用 email〉&quot;;
+}
+match /app/{doc} { allow read: if true; allow write: if isEditor(); }
+match /items/{doc} { allow read: if true; allow write: if isEditor(); }
+match /dailyLogs/{doc} { allow read: if true; allow write: if isEditor(); }
+match /auditLog/{doc} { allow read: if true; allow create: if isEditor(); allow update, delete: if false; }
+}
+}
+4. 做完後告訴我 Firebase 專案 ID，以及我還要到 Firebase 控制台開啟哪些設定。</pre></details><p><strong>G1 之後的手動設定（Firebase 控制台）</strong></p><ol>
+<li><p>打開 console.firebase.google.com，用同一個 Google 帳號登入，選 G1 回報的那個專案。</p></li>
+<li><p>左側「Authentication」→「Sign-in method」→ 啟用「電子郵件／密碼」。</p></li>
+<li><p>「Users」→「新增使用者」→ 填編輯用 email 和編輯密碼（至少 6 碼）。這組密碼就是 App 的解鎖密碼。</p></li>
+<li><p>之後要換密碼：在「Users」刪除這個使用者，再用同一個 email 重新新增，填新密碼。email 要一樣，安全規則只認這個 email。</p></li>
+</ol><p>檢查：唯讀模式下按鈕都是灰的；打錯密碼被擋；打對密碼變成「🔓 編輯模式」；按鎖定回到唯讀。</p><h3>G2：資料讀寫全部改到 Firestore</h3><details class="pm"><summary>提示詞原文｜G2：資料讀寫全部改到 Firestore</summary><button type="button" class="cp">複製</button><pre>接著把資料讀寫全部改到 Firestore，其他功能和畫面不要改：
+1. 資料結構：
+- app/project：工程基本資料（project）、categories、headings、materials、laborTypes、equipmentTypes、plannedSchedule。
+- items/{id}：每個工項一份文件，id 用項次並把「.」換成「_」，內容保留原本的 code 欄位。
+- dailyLogs/{YYYY-MM-DD}：每天一份日誌，含定稿狀態。
+- auditLog/{自動 ID}：修改紀錄一筆一份，只新增。
+2. 讀取：任何人不用解鎖就能讀。用 onSnapshot 即時更新，別台電腦修改後，這台不用重新整理就會變。
+3. 寫入：只有編輯模式能寫。日誌照舊自動存檔，但停止輸入 1 秒後才寫入一次，減少寫入次數。
+4. 資料庫是空的時候：唯讀模式顯示「尚無資料」；編輯模式顯示「載入範例資料」按鈕，把原本內建的範例資料寫進 Firestore。
+5. 匯入 JSON：只有編輯模式能用，把 JSON 內容寫進 Firestore。舊版匯出的備份格式也要能匯入。匯入前顯示將寫入的日誌筆數、工項數，確認後才寫入。
+6. 匯出 JSON、匯出 Excel、列印：唯讀模式也能用，從 Firestore 目前的資料產生。
+7. 定稿、解鎖修改、刪除日誌、還原範例資料、修改紀錄：規則照原本，資料改寫到 Firestore。
+8. 工程資料和日誌不再存 localStorage。「星號常用工項」「篩選模式」「以後不要問備份」這類個人介面設定，繼續存 localStorage。
+9. 寫入失敗（例如沒網路、權限不足）時，畫面上方顯示紅色提示「儲存失敗：原因」，不要默默失敗。</pre></details><p>檢查：解鎖後按「匯入 JSON」，選你動工前匯出的備份，日誌清單筆數要跟原本一樣；打開修改紀錄，原本的紀錄也在。</p><h3>G3：拿掉舊的瀏覽器密碼、更新說明文字</h3><details class="pm"><summary>提示詞原文｜G3：拿掉舊的瀏覽器密碼、更新說明文字</summary><button type="button" class="cp">複製</button><pre>最後整理，其他功能不要改：
+1. 拿掉設定頁原本的「編輯保護密碼」（存在瀏覽器的 SHA-256 密碼）和相關程式。已定稿日誌的「解鎖修改」改成：必須在編輯模式，並填寫修改原因。匯入 JSON、還原範例資料、刪除日誌也改成只要在編輯模式就能用，各自保留原本的確認視窗。
+2. 設定頁原本的密碼區塊改成說明：「瀏覽不需登入；新增、修改、刪除須輸入編輯密碼解鎖。密碼由 Firebase 伺服器驗證，變更密碼請至 Firebase 控制台。」
+3. 備份提醒改成：「已 X 天未匯出備份，建議到設定頁匯出 JSON 另存一份」，只在編輯模式顯示。
+4. 設定頁「資料狀態」改顯示：日誌筆數、工項數、修改紀錄筆數、資料儲存位置「Firebase Firestore（asia-east1）」；拿掉瀏覽器 5MB 容量的部分。
+5. 拿掉程式裡所有「資料只存在本機瀏覽器」「資料只存在這個瀏覽器」之類的文字。</pre></details><p>檢查：第 1、4 項在 AI Studio 預覽測，第 2、3 項等上傳 GitHub 後用正式網址測。</p><ol>
+<li><p>電腦解鎖，改 115/11/07 一個數字。</p></li>
+<li><p>手機或無痕視窗打開同一個網址，不解鎖：看得到那個新數字，按鈕都是灰的。</p></li>
+<li><p>電腦再改一次，手機那邊不用重新整理就跟著變。</p></li>
+<li><p>修改紀錄出現這兩筆。</p></li>
+<li><p>第 1、4 項通過後，照「之後要改 App」更新 GitHub，網址不會變。</p></li>
+</ol><p>注意：AI Studio 如果跳出「Missing or insufficient permissions」並建議按「Fix error」，先看它要怎麼改規則。新規則裡如果沒有 isEditor()，或出現 allow write: if true，不要接受。</p></section><section id="s7"><h2>上架到 GitHub</h2><p>網頁檔案放在 GitHub Pages，日誌資料仍在 Firebase。施工日誌 App 已照下面的步驟上架完成；之後修改 App，直接看「之後要改 App」。</p><h3>第一次上架</h3><ol>
+<li><p><strong>下載原始碼</strong>：AI Studio 右上角「Export」→ 下載 ZIP。</p></li>
+<li><p><strong>建置</strong>：把 ZIP 傳給 Claude，拿回建置好的網站檔案。原始碼要先建置才能在瀏覽器執行，直接上傳會是空白頁。</p></li>
+<li><p><strong>解壓縮</strong>：裡面有 index.html、assets 資料夾和 .nojekyll。</p></li>
+<li><p><strong>開 repository</strong>：登入 github.com → 右上角「+」→「New repository」→ 填名稱（這次是 construction-log2）→ 選「Public」→「Create repository」。</p></li>
+<li><p><strong>上傳</strong>：「Add file」→「Upload files」→ 把 index.html 和整個 assets 資料夾拖進去 →「Commit changes」。index.html 要在最外層。這次沒有傳到 .nojekyll，網站也正常。</p></li>
+<li><p><strong>開啟 Pages</strong>：「Settings」→「Pages」→ Source 選「Deploy from a branch」→ Branch 選「main」、資料夾選「/(root)」→「Save」。最久等 10 分鐘左右，重新整理就會看到網址。</p></li>
+<li><p><strong>加授權網域</strong>：Firebase 控制台 →「Authentication」→「Settings」→「Authorized domains」→ 新增 starlight6396-boop.github.io。只填網域，前面的 https:// 和後面的路徑都不要。</p></li>
+<li><p><strong>測試</strong>：用無痕視窗打開網址，看得到日誌 → 解鎖 → 改一個數字 → 手機打開同一個網址，看到新數字 → 把數字改回來。</p></li>
+</ol><p>如果要自己建置，在原始碼資料夾執行這兩行，結果會在 dist 資料夾：</p><p>npm install --legacy-peer-deps<br/>
+npx vite build --base=./</p><h3>之後要改 App</h3><ol>
+<li><p>到網站的設定頁按「匯出 JSON」，先留一份備份。</p></li>
+<li><p>在 AI Studio 貼修改的提示詞，用預覽測過。預覽和正式網站用同一個資料庫，測試時改的數字會出現在正式網站，測完要改回來。</p></li>
+<li><p>「Export」下載新的 ZIP，傳給 Claude 建置。</p></li>
+<li><p>打開 GitHub 的 construction-log2，用「Add file」→「Upload files」上傳新的 index.html 和 assets 資料夾，再按「Commit changes」。assets 裡的舊檔留著不影響。</p></li>
+<li><p>等幾分鐘，用新開的無痕視窗打開網址，確認已經是新版。</p></li>
+</ol><p>安全規則存在 Firebase，上傳 GitHub 不會改到它。要改規則，就在 AI Studio 請它改，改完照修改 G 最後的注意事項檢查。</p><h3>需要知道的限制</h3><ul>
+<li><p><strong>網站程式是公開的</strong>：GitHub 免費帳號要用 Public repository 才能開 Pages，所以程式碼和編輯用的 email 看得到。編輯密碼由 Firebase 驗證，沒有寫在程式裡。</p></li>
+<li><p><strong>資料也是公開的</strong>：拿到網址的人都能看全部日誌，不要填真實姓名、電話或沒有去識別化的工程資料。</p></li>
+<li><p><strong>資料庫有每日免費用量</strong>：讀取 5 萬次、寫入 4 萬次、即時更新 5 萬次，儲存空間 1 GiB。同一個專案裡的 App 共用這個額度，用完會讀不到資料，隔天重置。</p></li>
+</ul><h3>原本的做法與改用 GitHub 的原因</h3><p>原本用 AI Studio 的「Publish」上架，網址是 app-studio-1920.ai.studio，網站在 Google Cloud Run 上執行。115/12/26 專案的帳單沒有啟用，網站打不開，重新發布也要先設定帳單。這個 App 沒有伺服器端程式，也沒有呼叫 Gemini，可以放在免費的靜態網站空間，所以 115/12/27 搬到 GitHub Pages。</p></section><section id="s8"><h2>資料來源</h2><ul>
+<li><p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" rel="noopener" target="_blank">Creating a GitHub Pages site（GitHub 官方：免費帳號要用 Public、index.html 的位置、更新等待時間）</a></p></li>
+<li><p><a href="https://firebase.google.com/docs/ai-assistance/ai-studio-integration" rel="noopener" target="_blank">Add Firebase to your Google AI Studio app（Firebase 官方：資料庫免帳單帳戶、共用的免費用量）</a></p></li>
+<li><p><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode" rel="noopener" target="_blank">Build apps in Google AI Studio（Google 官方：匯出 ZIP、金鑰放在伺服器端）</a></p></li>
+<li><p><a href="https://ai.google.dev/gemini-api/docs/aistudio-deploying" rel="noopener" target="_blank">Deploying from Google AI Studio（Google 官方：原本的 Publish 做法）</a></p></li>
+<li><p><a href="https://www.datacamp.com/tutorial/google-ai-studio-tutorial" rel="noopener" target="_blank">Google AI Studio Tutorial（DataCamp：Build 介面、checkpoint、Restore）</a></p></li>
+<li><p>原始資料：施工日誌 Excel（資料、施工日誌、主契約詳細表工作表）</p></li>
+</ul></section></main><nav class="pn"><a href="unit5.html">← 回單元5作品</a><a href="index.html">回九宮格</a><span></span></nav></div><footer>蔡佳彤　個人 AI 學習歷程　115 學年度第 1 學期　電腦應用實作實習<br>本網站由 Claude 協助製作</footer><script>document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){var t=b.nextElementSibling.textContent,f=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();return k},d=function(k){b.textContent=k?'已複製 ✓':'請手動選取';setTimeout(function(){b.textContent='複製'},1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){d(true)},function(){d(f())});else d(f())}})</script></body></html>

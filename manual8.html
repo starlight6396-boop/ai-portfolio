@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>評估報告 本機 AI 執行環境之硬體條件評估｜蔡佳彤</title><link rel="stylesheet" href="assets/style.css"></head><body class="u"><div class="wrap man"><nav class="pn"><a href="unit8.html">← 回單元8作品</a><a href="index.html">回九宮格</a><span></span></nav><header class="uh c8"><div class="mid"><svg class="dd" viewBox="0 0 50 50" aria-hidden="true"><path d="M24 5l16 6q1 23-16 33Q7 34 8 11z"/><path d="M16 24l6 7 11-14"/></svg><b class="no">單元8　評估報告</b><h1>本機 AI 執行環境之<wbr>硬體條件評估</h1></div></header><main><p class="lead">單元作業《工地日常安全衛生自主檢查表（離線保密網頁版）》補充說明　民國 115 年 12 月 25 日</p><nav class="toc" aria-label="目錄"><b>目錄</b><a href="#s1">一、作業要求與評估原因</a><a href="#s2">二、需求與規格對照</a><a href="#s3">三、評估結果</a><a href="#s4">四、改用的方法</a><a href="#s5">五、結論</a><a href="#s6">參考資料（查閱日期：民國 115 年 12 月 25 日）</a></nav><section id="s1"><h2>一、作業要求與評估原因</h2><p>老師這次的作業是要我們用 OpenCode 連接 Ollama，在不連網的情況下寫出檢查表網頁。我先查了自己電腦的規格，顯示卡是 2016 年上市的 GTX 1050 Ti，記憶體只有 4GB<sup>[1]</sup>。本報告依據官方文件與公開資料，評估這台電腦是否達到執行條件。因時間有限，我沒有實際安裝測試，因此以下結果屬於依文件所做的推估。</p><figure class="shot " style="max-width:810px"><a href="assets/m8-1.jpg"><img src="assets/m8-1.jpg" alt="圖 1　本人電腦規格（Windows 系統資訊截圖）" loading="lazy"></a><figcaption>圖 1　本人電腦規格（Windows 系統資訊截圖）</figcaption></figure></section><section id="s2"><h2>二、需求與規格對照</h2><p>表 1　執行需求與本人電腦對照</p><div class="tb"><table>
+
+<thead>
+<tr>
+<th><strong>項目</strong></th>
+<th><strong>文件上的需求</strong></th>
+<th><strong>本人電腦</strong></th>
+<th><strong>對照結果</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顯示卡型號</td>
+<td>GTX 1050 Ti 在支援名單內，驅動程式需 570 版以上<sup>[2]</sup></td>
+<td>GTX 1050 Ti，驅動版本未查</td>
+<td>型號符合</td>
+</tr>
+<tr>
+<td>模型檔案</td>
+<td>qwen3.5 的 4b 版本約 3.3 至 4.0GB<sup>[3]</sup></td>
+<td>顯示卡記憶體 4GB</td>
+<td>勉強放入</td>
+</tr>
+<tr>
+<td>上下文長度</td>
+<td>OpenCode 需要 64k 以上<sup>[4]</sup></td>
+<td>低於 24GB 的顯示卡，預設為 4k<sup>[5]</sup></td>
+<td>未達到</td>
+</tr>
+<tr>
+<td>顯示卡記憶體</td>
+<td>4b 模型開到 64k，估算約需 5.5GB<sup>[6]</sup></td>
+<td>4GB</td>
+<td>約差 1.5GB</td>
+</tr>
+</tbody>
+</table></div><p>從表 1 可以看出，問題主要在上下文長度。上下文長度是 AI 一次能記住的內容多寡，OpenCode 需要讀取檔案、記住指令再修改程式，所以要求比一般聊天高。數值可以手動調高，惟占用的記憶體也會增加。以 4b 模型估算，開到 16k 約需 4.0GB，已經把我的顯示卡用滿；開到 32k 約需 4.5GB，開到 64k 則約需 5.5GB<sup>[6]</sup>。</p><p>當模型超出顯示卡記憶體時，Ollama 可以把一部分放到電腦的主記憶體執行<sup>[7]</sup>。我的主記憶體有 16GB，容量上放得下，但官方文件建議模型完整放在顯示卡，才能有最好的效能<sup>[5]</sup>。</p></section><section id="s3"><h2>三、評估結果</h2><p>依據以上資料，我的電腦可以安裝 Ollama，也有機會執行小型模型，惟達不到 OpenCode 建議的 64k 條件。若把上下文調到 64k，模型就要分到主記憶體執行，速度多半會變慢，實際慢多少需要測試才能確認。若把上下文調低，負擔會減輕，不過 AI 可能漏掉前面的指令，修改網頁要花較多時間。考量作業時間，我改用其他方法完成。</p></section><section id="s4"><h2>四、改用的方法</h2><p>綜上，我改用 Claude 製作網頁。製作時只提供表單規格，沒有輸入真實的工地資料。改用之後的目標達成情形如表 2。</p><p>表 2　作業目標達成情形</p><div class="tb"><table>
+
+<thead>
+<tr>
+<th><strong>作業目標</strong></th>
+<th><strong>是否達成</strong></th>
+<th><strong>說明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用時保護工地資料</td>
+<td>達成</td>
+<td>紀錄只存在使用者的瀏覽器，不會上傳，惟未加密</td>
+</tr>
+<tr>
+<td>網頁可離線使用</td>
+<td>達成</td>
+<td>載入後斷網，仍可填寫、儲存及匯出 CSV</td>
+</tr>
+<tr>
+<td>製作過程零連網</td>
+<td>未達成</td>
+<td>使用 Claude 時需要連網</td>
+</tr>
+<tr>
+<td>OpenCode 連接 Ollama</td>
+<td>未達成</td>
+<td>受硬體條件與時間限制，未安裝執行</td>
+</tr>
+</tbody>
+</table></div><p>網頁連結：<a href="https://starlight6396-boop.github.io/site-safety/" rel="noopener" target="_blank">https://starlight6396-boop.github.io/site-safety/</a></p></section><section id="s5"><h2>五、結論</h2><p>這次評估讓我了解，本機 AI 雖然不用 API 費用，資料也留在自己的電腦，但前提是顯示卡記憶體要足夠。日後若改用 8GB 以上的顯示卡，就有機會依照老師原本的方法重做一次，並用實測結果檢驗本報告的推估。</p><p>本報告的資料蒐集與草稿由 Claude 協助完成。</p></section><section id="s6"><h2>參考資料（查閱日期：民國 115 年 12 月 25 日）</h2><p>[1] VideoCardz，〈NVIDIA GeForce GTX 1050 Ti〉規格頁。<a href="https://videocardz.com/nvidia/geforce-10/geforce-gtx-1050-ti" rel="noopener" target="_blank">https://videocardz.com/nvidia/geforce-10/geforce-gtx-1050-ti</a></p><p>[2] Ollama，〈Hardware support〉，Ollama 官方文件。<a href="https://docs.ollama.com/gpu" rel="noopener" target="_blank">https://docs.ollama.com/gpu</a></p><p>[3] Ollama，〈qwen3.5〉模型版本清單。<a href="https://ollama.com/library/qwen3.5/tags" rel="noopener" target="_blank">https://ollama.com/library/qwen3.5/tags</a></p><p>[4] Ollama，〈OpenCode〉，Ollama 官方文件。<a href="https://docs.ollama.com/integrations/opencode" rel="noopener" target="_blank">https://docs.ollama.com/integrations/opencode</a></p><p>[5] Ollama，〈Context length〉，Ollama 官方文件。<a href="https://docs.ollama.com/context-length" rel="noopener" target="_blank">https://docs.ollama.com/context-length</a></p><p>[6] ModelFit，〈Can you run Qwen3.5 4B Instruct on RTX 4070?〉（第三方估算）。<a href="https://modelfit.io/can-i-run/qwen3.5-4b-q4-on-rtx-4070/" rel="noopener" target="_blank">https://modelfit.io/can-i-run/qwen3.5-4b-q4-on-rtx-4070/</a></p><p>[7] Ollama，〈FAQ〉，Ollama 官方文件。<a href="https://docs.ollama.com/faq" rel="noopener" target="_blank">https://docs.ollama.com/faq</a></p></section></main><nav class="pn"><a href="unit8.html">← 回單元8作品</a><a href="index.html">回九宮格</a><span></span></nav></div><footer>蔡佳彤　個人 AI 學習歷程　115 學年度第 1 學期　電腦應用實作實習<br>本網站由 Claude 協助製作</footer><script>document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){var t=b.nextElementSibling.textContent,f=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();return k},d=function(k){b.textContent=k?'已複製 ✓':'請手動選取';setTimeout(function(){b.textContent='複製'},1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){d(true)},function(){d(f())});else d(f())}})</script></body></html>
